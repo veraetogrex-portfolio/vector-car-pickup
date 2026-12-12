@@ -15,6 +15,7 @@ One app, one repo. Each folder is a working copy of the app with one of its feat
 | Feature | Live demo | Code |
 |---|---|---|
 | Only B07 flashes back: flash the lights from the counter camera and only your car answers among three alike, then the plate check and the digital key for the same car | [vector-car-pickup/b07-flash](https://veraetogrex-portfolio.github.io/vector-car-pickup/b07-flash/) | [`b07-flash/`](b07-flash/) |
+| Coral Quay dashboard: four pickup screens on frosted glass — the queue counts up, Roof down folds the soft top of your convertible, 16:00 shows pickups and the wait, the pass switches to Express and Postcard | [vector-car-pickup/dashboard](https://veraetogrex-portfolio.github.io/vector-car-pickup/dashboard/) | [`dashboard/`](dashboard/) |
 
 ## License
 

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T71 VECTOR Car Pickup — four pickup screens at Coral Quay: overview, fleet, pickup activity, pass preview</title>
+<link rel="stylesheet" href="_shared/nocturne.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* the whole pickup dashboard from ../, in Nocturne type; no grid on the app screen */
+  #stage{background:#2A1C35}
+  #stage .cq{position:absolute;left:0;top:0;--font:var(--f-text)}
+  body.autoplay #stage :focus-visible{outline:none}
+  body.autoplay #li-cursor{transition:none}   /* visible from its first frame, no fade at the loop seam */
+  #li-cursor svg{transform:scale(1.5);transform-origin:4px 3px}   /* the hand stays readable in a phone-sized reel */
+  #li-cursor.down svg{transform:scale(1.3)}
+  .li-ripple{display:none}   /* the response lives in the UI, no ring on the cursor */
+  /* the runner hovers with .li-hover, not :hover */
+  #stage .cq-nav-b.li-hover:not([aria-current="page"]){background:rgba(255,244,228,.1);color:#FFF6E8}
+  #stage .cq-book-hint.li-hover{transform:translateY(-2px);box-shadow:0 0 0 2px #FCE4B7,0 10px 24px rgba(20,10,30,.35)}
+  #stage .cq-book:has(.li-hover){border-color:rgba(241,122,111,.75)}
+  #stage .cq-seg button.li-hover:not([aria-pressed="true"]){background:rgba(255,244,228,.12);color:#FFF6E8}
+  #stage .cq-lay.li-hover:not([aria-checked="true"]){border-color:rgba(241,122,111,.7)}
+</style>
+</head>
+<body>
+<div id="stage" data-title="T71 VECTOR Car Pickup — Coral Quay dashboard" data-url="veraetogrex-portfolio.github.io/vector-car-pickup/dashboard">
+  <section class="cq" aria-label="VECTOR Car Pickup" data-assets="../assets/"></section>
+</div>
+<script src="_shared/stage.js"></script>
+<script src="../script.js"></script>
+<script>
+const app = document.querySelector('.cq').cq;
+const at = (sel, dx = 0, dy = 0) => { const r = Stage.rect(document.querySelector(sel)); return [r.cx + dx, r.cy + dy]; };
+const OUT_IN = [700, 960], OUT_END = [60, 960];   // the hand comes up from under the window and leaves past the bottom edge: frame 0 and frames 928–945 have no cursor
+// four sections on the VECTOR grid: the numbers count up from frame 10 while the hand points at the convertible's Roof down hint, Fleet at 124, Roof down at 229 (open by 265), Pickup activity at 335,
+// 16:00 pointed at 512, Pass preview at 653, Express at 724, Postcard at 829, Overview at 900; frames 928–945 = frame 0.
+// The UI answers on the click (the press lands 70 ms before it). Camera keys live in _reels/T71/reel.json.
+const F = f => f * 1000 / 60;
+Stage.init({
+  reset: () => app.reset(),
+  cursorStart: OUT_IN,
+  async demo(s) {
+    const t0 = performance.now() + (s.autoplay ? 35 : 0);   // the reel runner shoots frame 0 40 ms after the demo starts: count frames from frame 0, 5 ms early
+    s.cursor.set(...OUT_IN);
+    await s.until(t0, F(10));
+    app.count();                                          // frame 10: 4 ready, 2 in check-in, 1 returning and the row lanes fill in 0.9 s
+    await s.move(at('.cq-book-hint', -10, 2), F(58) - F(10), { arc: .1 });   // by 0.97 s the hand rests on the convertible: Roof down · preview in Fleet
+    await s.until(t0, F(70));
+    await s.move(at('.cq-nav-b[data-go="fleet"]'), F(124) - F(70) - 70, { arc: .12 });
+    await s.click(null, { hold: 70 });                    // frame 124: Fleet
+    await s.until(t0, F(150));
+    await s.move(at('[data-roof="down"]', 6, 4), F(229) - F(150) - 70, { arc: .08 });
+    await s.click(null, { hold: 70 });                    // frame 229: the soft top folds, Open by 265
+    await s.until(t0, F(272));
+    await s.move(at('.cq-nav-b[data-go="activity"]'), F(335) - F(272) - 70, { arc: .1 });
+    await s.click(null, { hold: 70 });                    // frame 335: Pickup activity, the bars grow
+    await s.until(t0, F(400));
+    const bar = Stage.rect(document.querySelector('.cq-col.is-key .cq-b'));
+    await s.move([bar.cx, bar.y + 30], F(512) - F(400), { arc: .06 });
+    app.tip(true);                                        // frame 512: 16:00 · 8 pickups · 4 min avg wait
+    await s.move([bar.cx + 4, bar.y + 60], F(570) - F(512), { arc: 0 });
+    await s.move([bar.cx + 80, bar.y + 120], F(586) - F(570), { arc: .05 });
+    app.tip(false);                                       // the hand leaves the bar, the tip closes
+    await s.move(at('.cq-nav-b[data-go="pass"]'), F(653) - F(586) - 70, { arc: .08 });
+    await s.click(null, { hold: 70 });                    // frame 653: Pass preview
+    await s.until(t0, F(680));
+    await s.move(at('.cq-lay[data-layout="express"]', 30, 0), F(724) - F(680) - 70, { arc: .06 });
+    await s.click(null, { hold: 70 });                    // frame 724: Express, C12 and the demo QR on the edge
+    await s.until(t0, F(744));                            // the hand drifts on as the edge opens: no still stretch before Postcard
+    await s.move(at('.cq-lay[data-layout="postcard"]', 30, 0), F(829) - F(744) - 70, { arc: .1 });
+    await s.click(null, { hold: 70 });                    // frame 829: Postcard, the station photo opens
+    await s.until(t0, F(850));
+    await s.move(at('.cq-nav-b[data-go="overview"]'), F(900) - F(850) - 70, { arc: .08 });
+    await s.click(null, { hold: 70 });                    // frame 900: back to Overview
+    app.fresh();                                          // the runner returns the first-frame phase: frame 928 = frame 0
+    await s.move(OUT_END, F(926) - F(900), { arc: .05 });
+    s.cursor.hide();
+    await s.until(t0, F(946));
+  },
+});
+</script>
+</body>
+</html>
